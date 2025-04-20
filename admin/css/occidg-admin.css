@@ -1,0 +1,1043 @@
+/**
+ * CSS styles for the OneClickContent Image Details plugin admin interface.
+ *
+ * Provides styling for settings forms, modals, bulk generation status, and UI elements.
+ * All selectors are prefixed with .toplevel_page_occidg or .occ- to avoid clashes.
+ *
+ * @package    One_Click_Images
+ * @subpackage One_Click_Images/admin/css
+ * @author     OneClickContent
+ * @since      1.0.0
+ * @copyright  2025 OneClickContent
+ * @license    GPL-2.0+
+ * @link       https://oneclickcontent.com
+ */
+
+/* ==========================================================================
+   1.0 General Container & Page Styling
+   ========================================================================== */
+
+.toplevel_page_occidg #occidg_images.wrap {
+    max-width: 900px;
+    margin: 1rem auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.toplevel_page_occidg #occidg_images form {
+    margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   2.0 Headings & Dividers
+   ========================================================================== */
+
+.toplevel_page_occidg #occidg_images h1 {
+    color: #fff;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.toplevel_page_occidg #occidg_images h2 {
+    color: #444;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.toplevel_page_occidg #occidg_images .settings-divider {
+    border: 1px solid #ddd;
+    margin: 30px 0;
+}
+
+/* ==========================================================================
+   3.0 Usage Information Section
+   ========================================================================== */
+
+.toplevel_page_occidg #occidg_images .usage-info-section {
+    margin-bottom: 20px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.toplevel_page_occidg #occidg_images .usage-summary strong {
+    display: block;
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 18px;
+}
+
+/* Progress bar container & bar */
+.toplevel_page_occidg .progress {
+    height: 20px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.toplevel_page_occidg .progress-bar {
+    line-height: 20px;
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+    transition: width 0.5s ease;
+}
+
+/* Progress bar color states */
+.toplevel_page_occidg .bg-success {
+    background-color: #28a745 !important;
+}
+
+.toplevel_page_occidg .bg-warning {
+    background-color: #ffc107 !important;
+    color: #333 !important;
+}
+
+.toplevel_page_occidg .bg-danger {
+    background-color: #dc3545 !important;
+}
+
+#usage_status {
+    margin: 1rem 0;
+}
+
+/* ==========================================================================
+   4.0 Jumbotron (Optional Section)
+   ========================================================================== */
+
+.toplevel_page_occidg #occidg_images .jumbotron-wrapper {
+    position: relative;
+    max-height: 225px;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.toplevel_page_occidg #occidg_images .jumbotron-wrapper img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    border-radius: inherit;
+    object-fit: none;
+}
+
+.toplevel_page_occidg #occidg_images .jumbotron-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 10px 20px;
+    width: 90%;
+    color: #fff;
+    font-size: 36px;
+    font-weight: bold;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    border-radius: 4px;
+}
+
+/* ==========================================================================
+   5.0 Bulk Edit Header & Main CTA
+   ========================================================================== */
+
+.toplevel_page_occidg .bulk-edit-header {
+    margin-bottom: 20px;
+}
+
+.toplevel_page_occidg .bulk-edit-header .button-hero {
+    font-size: 18px;
+    padding: 10px 20px;
+    background-color: #007cba;
+    border-color: #007cba;
+    color: #fff;
+}
+
+.toplevel_page_occidg .bulk-edit-header .button-hero:hover {
+    background-color: #005ea2;
+    border-color: #005ea2;
+}
+
+.toplevel_page_occidg .bulk-edit-header .description {
+    margin-top: 10px;
+    font-style: italic;
+    color: #666;
+}
+
+/* ==========================================================================
+   6.0 Bulk Generate Status
+   ========================================================================== */
+
+.toplevel_page_occidg #bulk-generate-status {
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    max-height: 330px;
+    overflow-y: auto;
+    display: none;
+    /* Hidden until generation starts */
+}
+
+.toplevel_page_occidg #bulk-generate-status p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   7.0 Notifications
+   ========================================================================== */
+
+.toplevel_page_occidg .notice-success {
+    padding: 15px;
+    background-color: #e8f6ec;
+    border-left: 4px solid #28a745;
+    border-radius: 4px;
+    color: #155724;
+    font-size: 14px;
+}
+
+.toplevel_page_occidg .notice-error {
+    padding: 15px;
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    border-radius: 4px;
+    color: #721c24;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   8.0 Table & DataTables Styling
+   ========================================================================== */
+
+.toplevel_page_occidg #image-metadata-table {
+    border-collapse: collapse;
+}
+
+.toplevel_page_occidg #image-metadata-table th,
+.toplevel_page_occidg #image-metadata-table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    vertical-align: top;
+    text-align: center;
+}
+
+.toplevel_page_occidg #image-metadata-table th {
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+/* Thumbnail preview within table */
+.toplevel_page_occidg #image-metadata-table .thumbnail-preview {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Force WordPress's thumbnail to respect sizing */
+.toplevel_page_occidg #image-metadata-table img.attachment-thumbnail.size-thumbnail {
+    max-width: 100% !important;
+}
+
+/* Form elements in table cells */
+.toplevel_page_occidg #image-metadata-table input,
+.toplevel_page_occidg #image-metadata-table textarea {
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 4px;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    display: block;
+}
+
+.toplevel_page_occidg #image-metadata-table textarea {
+    height: 60px;
+    resize: vertical;
+}
+
+/* Generate button in table rows */
+.toplevel_page_occidg #image-metadata-table .generate-metadata {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: #fff;
+    padding: 4px 8px;
+    font-size: 12px;
+    margin: 0 auto;
+    display: block;
+    transition: background-color 0.3s ease;
+}
+
+.toplevel_page_occidg #image-metadata-table .generate-metadata:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+.toplevel_page_occidg #image-metadata-table .generate-metadata:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   9.0 Saving & Action Status Messages
+   ========================================================================== */
+
+/* Inputs: add extra padding for the status icon on the right */
+.toplevel_page_occidg #image-metadata-table input,
+.toplevel_page_occidg #image-metadata-table textarea {
+    padding-right: 60px;
+}
+
+/* Wrapper for inputs with save status */
+.toplevel_page_occidg .input-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+/* Save status element */
+.toplevel_page_occidg .save-status {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+/* Different states */
+.toplevel_page_occidg .save-status-saving {
+    background-color: #007cba;
+    color: #fff;
+}
+
+.toplevel_page_occidg .save-status-saved {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.toplevel_page_occidg .save-status-error {
+    background-color: #d94f4f;
+    color: #fff;
+}
+
+.toplevel_page_occidg .save-status-nochange {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+/* Action wrapper & status for "Generate" buttons */
+.toplevel_page_occidg .action-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+}
+
+.toplevel_page_occidg .action-status {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+/* Different states for action status */
+.toplevel_page_occidg .action-status-working {
+    background-color: #007cba;
+    color: #fff;
+}
+
+.toplevel_page_occidg .action-status-success {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.toplevel_page_occidg .action-status-error {
+    background-color: #d94f4f;
+    color: #fff;
+}
+
+.toplevel_page_occidg .generate-metadata {
+    position: relative;
+    padding-right: 60px;
+}
+
+/* ==========================================================================
+   10.0 Bulk Generation Progress (Alternate Implementation)
+   ========================================================================== */
+
+/* ==========================================================================
+      10.0 Bulk Generation Progress (Alternate Implementation)
+      ========================================================================== */
+
+.bulk-generate-status {
+    margin-bottom: 20px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    display: none;
+    /* Hidden until generation starts */
+    max-height: 400px;
+    /* Set a reasonable maximum height */
+    overflow-y: auto;
+    /* Enable vertical scrolling when content exceeds max-height */
+}
+
+.bulk-generate-status h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #333;
+}
+
+.bulk-generate-progress-container {
+    width: 100%;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    height: 20px;
+    margin: 20px 0;
+}
+
+.bulk-generate-progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #28a745;
+    transition: width 0.5s ease;
+    line-height: 20px;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+}
+
+.bulk-generate-message {
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    color: #333;
+}
+
+.status-item {
+    display: flex;
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.thumbnail-container {
+    margin-right: 15px;
+    margin-bottom: 10px;
+}
+
+.thumbnail-preview {
+    max-width: 100px;
+    max-height: 100px;
+    display: block;
+}
+
+.attachment-thumbnail.size-thumbnail {
+    border: 1px solid #ccc;
+    padding: 3px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.metadata-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+}
+
+.metadata-table th,
+.metadata-table td {
+    padding: 5px;
+    border: 1px solid #ddd;
+}
+
+.metadata-table th {
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+.metadata-container a {
+    color: #0073aa;
+    text-decoration: none;
+}
+
+.metadata-container a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   11.0 Loading Indicator for Table
+   ========================================================================== */
+
+.toplevel_page_occidg #image-metadata-table.loading {
+    opacity: 0.7;
+    position: relative;
+}
+
+.toplevel_page_occidg #image-metadata-table.loading::after {
+    content: 'Generating...';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 1000;
+}
+
+/* ==========================================================================
+   12.0 Subscription Modal & Overlay (.occ- classes)
+   ========================================================================== */
+
+/* Modal Overlay */
+.occ-subscription-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 160001;
+    /* Higher than the Media Library */
+    background: rgba(0, 0, 0, 0.6);
+    overflow: auto;
+}
+
+.occ-subscription-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+/* Modal Content */
+.occ-subscription-modal-content {
+    position: relative;
+    margin: 5% auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+    background: #fff;
+    border-radius: 8px;
+    z-index: 160002;
+    /* Above the overlay */
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal Close Button */
+.occ-subscription-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Options Container */
+.occ-subscription-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 20px;
+}
+
+.occ-subscription-tier {
+    flex: 1;
+    min-width: 150px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #f9f9f9;
+    text-align: center;
+}
+
+.occ-subscription-tier h3 {
+    margin: 0 0 10px;
+}
+
+.occ-subscription-tier strong {
+    display: block;
+    margin: 10px 0;
+    font-size: 1.2em;
+    color: #333;
+}
+
+/* Buttons & Links */
+.occ-subscription-button {
+    display: inline-block;
+    padding: 10px 15px;
+    color: #fff;
+    background: #0073aa;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+.occ-subscription-button:hover {
+    background: #005f8d;
+}
+
+.occ-subscription-button a:active,
+.occ-subscription-button a:hover {
+    color: #fff;
+}
+
+.occ-subscription-modal-link {
+    display: block;
+    margin-top: 20px;
+    color: #0073aa;
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+.occ-subscription-modal-link:hover {
+    text-decoration: none;
+}
+
+#occ-subscription-modal .occ-subscription-tier a:active,
+#occ-subscription-modal .occ-subscription-tier a:hover {
+    color: #fff;
+}
+
+/* ==========================================================================
+   13.0 Spinner for Generate Button
+   ========================================================================== */
+
+.generate-spinner {
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007cba;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+/* Spinner Animation */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.bulk-edit-license-warning.compact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: radial-gradient(circle at top left, #a1c4fd, #c2e9fb, #c2e9fb 70%);
+    color: #1e2a38;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    animation: fadeIn 0.6s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.bulk-edit-license-warning.compact .cta-left {
+    flex: 1 1 60%;
+    min-width: 250px;
+}
+
+.bulk-edit-license-warning.compact .cta-left h2 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #102a43;
+}
+
+.bulk-edit-license-warning.compact .cta-left p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    color: #1f2937;
+}
+
+.bulk-edit-license-warning.compact .benefits-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.bulk-edit-license-warning.compact .benefits-list li {
+    position: relative;
+    padding-left: 22px;
+    margin: 8px 0;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.bulk-edit-license-warning.compact .benefits-list li::before {
+    content: "✔";
+    position: absolute;
+    left: 0;
+    color: #0077cc;
+    font-weight: bold;
+}
+
+.bulk-edit-license-warning.compact .cta-right {
+    flex: 1 1 30%;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.bulk-edit-license-warning.compact .btn-license {
+    background-color: #0077cc;
+    color: #ffffff;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.bulk-edit-license-warning.compact .btn-license:hover {
+    background-color: #005fa3;
+    transform: scale(1.05);
+}
+
+.toplevel_page_occidg .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.toplevel_page_occidg .modal-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 5px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.toplevel_page_occidg .modal-buttons {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.toplevel_page_occidg .modal-buttons .button {
+    margin-left: 10px;
+}
+
+#bulk-generate-warning.warning {
+    color: #d63638;
+    margin: 10px 0;
+}
+
+#bulk-generate-warning .generate-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.dataTables_wrapper .dataTables_length select {
+    width: 65px;
+}
+
+
+/* Modal Container */
+#occidg-first-time-modal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+}
+
+/* Modal Box */
+#occ-subscription-modal .modal-content {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    max-width: 650px;
+    width: 90%;
+    padding: 30px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #333;
+    animation: fadeInUp 0.4s ease-out;
+    position: relative;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header */
+#occ-subscription-modal .modal-content .modal-header {
+    margin-bottom: 20px;
+}
+
+#occ-subscription-modal .modal-content .modal-header img {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Headline */
+#occ-subscription-modal .modal-content h2 {
+    font-size: 1.75rem;
+    color: #111;
+}
+
+/* Paragraphs */
+#occ-subscription-modal .modal-content p {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1em;
+}
+
+#occ-subscription-modal .modal-content p strong {
+    color: #0073aa;
+}
+
+/* List Styling */
+#occ-subscription-modal .modal-content ol {
+    margin-left: 1.25em;
+    padding-left: 0;
+}
+
+#occ-subscription-modal .modal-content ol li {
+    margin-bottom: 0.75em;
+    line-height: 1.5;
+}
+
+/* Buttons */
+#occ-subscription-modal .modal-buttons {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#occ-subscription-modal .modal-buttons .button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+#occ-subscription-modal .modal-buttons .button:hover {
+    transform: translateY(-1px);
+}
+
+#occ-subscription-modal .modal-buttons .button-primary {
+    background-color: #0073aa;
+    border-color: #0073aa;
+    color: #fff;
+}
+
+#occ-subscription-modal .modal-buttons .button-primary:hover {
+    background-color: #005d8f;
+    border-color: #005d8f;
+}
+
+#occ-subscription-modal .modal-buttons .button-secondary {
+    background-color: #f3f4f5;
+    border-color: #dcdcde;
+    color: #1d2327;
+}
+
+#occ-subscription-modal .modal-buttons .button-secondary:hover {
+    background-color: #e2e4e6;
+    border-color: #d7d8da;
+}
+
+#occ-subscription-modal .modal-content p strong {
+    color: #0073aa;
+}
+
+#occ-subscription-modal .modal-content p:nth-of-type(3) {
+    background: #f0f8ff;
+    padding: 12px 16px;
+    border-left: 4px solid #0073aa;
+    border-radius: 4px;
+}
+
+.toplevel_page_occidg select#dt-length-0 {
+    width: 100%;
+}
+
+#occidg-first-time-modal .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+#occidg-first-time-modal .modal-content {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 30px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+#occidg-first-time-modal .modal-content h2 {
+    margin-top: 0;
+}
+
+#occidg-first-time-modal .modal-buttons .button+.button {
+    margin-left: 10px;
+}
+
+/* -------------------------------
+   Responsive Nav Tabs
+------------------------------- */
+.nav-tab-wrapper {
+    overflow-x: auto;          /* Enable horizontal scroll */
+    white-space: nowrap;       /* Keep tabs on one line */
+    padding-bottom: 5px;       /* Allow space for scrollbar if needed */
+}
+
+.nav-tab-wrapper .nav-tab {
+    display: inline-block;     /* Size based on content */
+    width: auto !important;    /* Override WP default full width */
+    margin-right: 10px;        /* Space between tabs */
+    box-sizing: border-box;
+}
+
+/* Reduce padding/font on smaller screens */
+@media (max-width: 768px) {
+    .nav-tab-wrapper .nav-tab {
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+}
+
+/* -------------------------------
+   Responsive DataTable Container
+------------------------------- */
+.dt-container {
+    display: block;
+    width: 100%;
+    overflow-x: auto;          /* Allow horizontal scrolling if table is wider than viewport */
+    -webkit-overflow-scrolling: touch;  /* Smooth scrolling on mobile */
+}
+
+/* Let the table size itself based on content instead of forced 100% width */
+.dt-container table {
+    width: auto !important;
+    min-width: 800px;          /* Adjust this value as needed based on your columns */
+    border-collapse: collapse;
+}
+
+/* Prevent table cells from wrapping so that columns maintain their width */
+.dt-container table th,
+.dt-container table td {
+    white-space: nowrap;
+}
+
+/* Optional: Adjust cell padding and font sizes on smaller screens */
+@media (max-width: 768px) {
+    .dt-container table th,
+    .dt-container table td {
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dt-container table th,
+    .dt-container table td {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+
+button#validate_license_button {
+    margin: 0 !important;
+    margin-top: 1rem !important;
+}
+
+
+@media (min-width: 1024px) {
+    #image-metadata-table_wrapper,
+    #image-metadata-table {
+        width: 100% !important;
+    }
+}
