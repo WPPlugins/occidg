@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'jameswilson/occidg',
-        'pretty_version' => '1.1.12',
-        'version' => '1.1.12.0',
-        'reference' => '2d44abef3079267075b5da0e1d100e94b8f85933',
+        'pretty_version' => '1.1.13',
+        'version' => '1.1.13.0',
+        'reference' => 'a48a68fa1301e9c4df66a4b28b334021a83af745',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'jameswilson/occidg' => array(
-            'pretty_version' => '1.1.12',
-            'version' => '1.1.12.0',
-            'reference' => '2d44abef3079267075b5da0e1d100e94b8f85933',
+            'pretty_version' => '1.1.13',
+            'version' => '1.1.13.0',
+            'reference' => 'a48a68fa1301e9c4df66a4b28b334021a83af745',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
