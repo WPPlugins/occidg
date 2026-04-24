@@ -1,6 +1,6 @@
 <?php
 /**
- * Register all actions and filters for the OneClickContent Image Details plugin.
+ * Register all actions and filters for the AI image metadata plugin.
  *
  * Maintains a list of all hooks that are registered throughout the plugin,
  * and registers them with the WordPress API. Calls the run function to execute
@@ -8,11 +8,11 @@
  *
  * @package    Occidg
  * @subpackage Occidg/includes
- * @author     James Wilson <james@oneclickcontent.com>
+ * @author     James Wilson
  * @since      1.0.0
- * @copyright  2025 OneClickContent
+ * @copyright  2025 James Wilson
  * @license    GPL-2.0+
- * @link       https://oneclickcontent.com
+ * @link       https://github.com/jwilson529/oneclickcontent-images
  */
 
 /**
@@ -20,14 +20,12 @@
  *
  * @since 1.0.0
  */
-if ( ! defined( 'ABSPATH' ) ) {
-	exit( 'No direct access permitted.' );
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class Occidg_Loader
  *
- * Registers and manages all actions and filters for the OneClickContent Image Details plugin.
+ * Registers and manages all actions and filters for the AI image metadata plugin.
  *
  * @since 1.0.0
  */

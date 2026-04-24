@@ -7,7 +7,7 @@
  * registers the activation and deactivation functions, and defines a function
  * that starts the plugin.
  *
- * @link       https://oneclickcontent.com
+ * @link       https://github.com/jwilson529/oneclickcontent-images
  * @since      1.0.0
  *
  * @package    Occidg
@@ -16,11 +16,11 @@
 
 /**
  * Plugin Name:       OneClickContent - Image Detail Generator
- * Plugin URI:        https://oneclickcontent.com
- * Description:       Boost images with OneClickContent AI: auto titles, descs, captions & alt text!
- * Version:           1.1.15
+ * Plugin URI:        https://github.com/jwilson529/oneclickcontent-images
+ * Description:       Free AI-powered image metadata generation for Media Library images using your own OpenAI or Gemini API key.
+ * Version:           1.2.1
  * Author:            James Wilson
- * Author URI:        https://oneclickcontent.com/
+ * Author URI:        https://github.com/jwilson529
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       occidg
@@ -29,14 +29,7 @@
  * @wordpress-plugin
  */
 
-/**
- * Prevent direct access to this file.
- *
- * @since 1.0.0
- */
-if ( ! defined( 'WPINC' ) ) {
-	die( 'No direct access permitted.' );
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Define plugin constants.
@@ -45,9 +38,12 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * @since 1.0.0
  */
-define( 'OCCIDG_VERSION', '1.1.15' );
+define( 'OCCIDG_VERSION', '1.2.1' );
 define( 'OCCIDG_PRODUCT_SLUG', 'oneclickcontent-image-meta-generator' );
-define( 'OCCIDG_HMAC_SALT', 'default-salt' );
+define( 'OCCIDG_PLUGIN_FILE', __FILE__ );
+define( 'OCCIDG_LOG_FILE', plugin_dir_path( __FILE__ ) . 'plugin-error.log' );
+
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg-i18n.php';
 
 /**
  * The code that runs during plugin activation.
@@ -57,6 +53,7 @@ define( 'OCCIDG_HMAC_SALT', 'default-salt' );
  * @since 1.0.0
  */
 function occidg_activate() {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg-logger.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg-activator.php';
 	Occidg_Activator::activate();
 }
@@ -69,6 +66,7 @@ function occidg_activate() {
  * @since 1.0.0
  */
 function occidg_deactivate() {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg-logger.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg-deactivator.php';
 	Occidg_Deactivator::deactivate();
 }
@@ -77,12 +75,25 @@ register_activation_hook( __FILE__, 'occidg_activate' );
 register_deactivation_hook( __FILE__, 'occidg_deactivate' );
 
 /**
+ * Load the plugin text domain.
+ *
+ * @since 1.0.0
+ * @return void
+ */
+function occidg_load_textdomain() {
+	$plugin_i18n = new Occidg_I18n();
+	$plugin_i18n->load_plugin_textdomain();
+}
+
+add_action( 'plugins_loaded', 'occidg_load_textdomain' );
+
+/**
  * The core plugin class that defines internationalization, admin-specific hooks,
  * and public-facing site hooks.
  *
  * @since 1.0.0
  */
-require plugin_dir_path( __FILE__ ) . 'includes/class-occidg.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-occidg.php';
 
 /**
  * Begins execution of the plugin.
@@ -96,4 +107,5 @@ function occidg_run() {
 	$plugin = new Occidg();
 	$plugin->run();
 }
+
 occidg_run();

@@ -1,44 +1,28 @@
 <?php
 /**
- * Automatic metadata generation for the OneClickContent Image Details plugin.
+ * Automatic metadata generation for the AI image metadata plugin.
  *
  * Handles the automatic generation of metadata when images are uploaded.
  *
  * @package    One_Click_Images
  * @subpackage One_Click_Images/admin
- * @author     OneClickContent <support@oneclickcontent.com>
+ * @author     James Wilson
  * @since      1.0.0
  * @copyright  2025 OneClickContent
  * @license    GPL-2.0+
- * @link       https://oneclickcontent.com
+ * @link       https://github.com/jwilson529/oneclickcontent-images
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Class Occidg_Auto_Generate
  *
- * Handles automatic metadata generation for images during upload in the OneClickContent Image Details plugin.
+ * Handles automatic metadata generation for images during upload in the AI image metadata plugin.
  *
  * @since 1.0.0
  */
 class Occidg_Auto_Generate {
-
-	/**
-	 * Constructor.
-	 *
-	 * Hooks into WordPress to trigger automatic metadata generation on image upload.
-	 *
-	 * @since 1.0.0
-	 */
-	public function __construct() {
-		add_filter( 'wp_generate_attachment_metadata', array( $this, 'auto_generate_metadata' ), 10, 2 );
-		add_action( 'wp_ajax_check_image_error', array( $this, 'check_image_error' ) );
-		add_action( 'wp_ajax_occidg_remove_image_error_transient', array( $this, 'occidg_remove_image_error_transient' ) );
-		add_action( 'wp_ajax_occidg_get_all_media_ids', array( $this, 'occidg_get_all_media_ids' ) );
-	}
 
 	/**
 	 * Automatically generate metadata for an image if the setting is enabled.
@@ -65,12 +49,11 @@ class Occidg_Auto_Generate {
 			$occidg_admin = new Occidg_Admin_Settings();
 			$result       = $occidg_admin->occidg_generate_metadata( $attachment_id );
 
-			if ( isset( $result['error'] ) && false !== strpos( $result['error'], 'Usage limit reached' ) ) {
+			if ( isset( $result['error'] ) ) {
 				set_transient(
 					'occidg_image_error',
 					array(
-						'message' => sanitize_text_field( $result['message'] ),
-						'ad_url'  => esc_url_raw( $result['ad_url'] ),
+						'message' => sanitize_text_field( $result['error'] ),
 					),
 					5 * MINUTE_IN_SECONDS // 5 minutes.
 				);
@@ -83,7 +66,7 @@ class Occidg_Auto_Generate {
 	/**
 	 * Handle AJAX request to check for image upload API errors.
 	 *
-	 * Retrieves transient data about API errors, such as usage limit reached.
+	 * Retrieves transient data about provider or generation errors.
 	 *
 	 * @since 1.0.0
 	 * @return void Outputs JSON response with error data or an error message.

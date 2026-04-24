@@ -18,13 +18,36 @@
  * For more information, see the following discussion:
  * https://github.com/tommcfarlin/WordPress-Plugin-Boilerplate/pull/123#issuecomment-28541913
  *
- * @link       https://oneclickcontent.com
+ * @link       https://github.com/jwilson529/oneclickcontent-images
  * @since      1.0.0
  *
  * @package    One_Click_Images
  */
 
-// If uninstall not called from WordPress, then exit.
-if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-	exit;
+defined( 'ABSPATH' ) || exit;
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+$occidg_options = array(
+	'occidg_activation_redirect',
+	'occidg_auto_add_details',
+	'occidg_first_time',
+	'occidg_gemini_api_key',
+	'occidg_gemini_model',
+	'occidg_language',
+	'occidg_metadata_fields',
+	'occidg_openai_api_key',
+	'occidg_openai_model',
+	'occidg_override_metadata',
+	'occidg_provider',
+);
+
+foreach ( $occidg_options as $occidg_option ) {
+	delete_option( $occidg_option );
+}
+
+delete_transient( 'occidg_image_error' );
+
+$occidg_log_file = plugin_dir_path( __FILE__ ) . 'plugin-error.log';
+if ( function_exists( 'wp_delete_file' ) && file_exists( $occidg_log_file ) ) {
+	wp_delete_file( $occidg_log_file );
 }

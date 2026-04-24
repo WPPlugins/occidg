@@ -2,12 +2,14 @@
 /**
  * Fired during plugin deactivation
  *
- * @link       https://oneclickcontent.com
+ * @link       https://github.com/jwilson529/oneclickcontent-images
  * @since      1.0.0
  *
  * @package    Occidg
  * @subpackage Occidg/includes
  */
+
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Fired during plugin deactivation.
@@ -17,7 +19,7 @@
  * @since      1.0.0
  * @package    Occidg
  * @subpackage Occidg/includes
- * @author     James Wilson <james@oneclickcontent.com>
+ * @author     James Wilson
  */
 class Occidg_Deactivator {
 
@@ -31,6 +33,7 @@ class Occidg_Deactivator {
 	 */
 	public static function deactivate() {
 		delete_option( 'occidg_first_time' );
-		delete_option( 'occidg_trial_expired' );
+
+		Occidg_Logger::info( 'Plugin deactivated.' );
 	}
 }
