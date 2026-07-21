@@ -4,7 +4,7 @@ Tags: images, seo, alt-text, openai, gemini
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 1.2.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,8 @@ Use your own **OpenAI** or **Gemini** API key to generate:
 
 This plugin is focused on metadata generation for images already in your Media Library. It does not create images.
 
+SVG attachments remain available for audits and manual editing. AI generation skips them without making a provider request.
+
 **Key Benefits:**
 - Improve SEO for image search and content relevance
 - Improve accessibility with descriptive alt text
@@ -29,6 +31,10 @@ This plugin is focused on metadata generation for images already in your Media L
 - Use your own provider account and models
 - Bulk-generate metadata across your library
 - Control which fields get updated
+- Run preflight counts and dry runs before making provider requests
+- Review, edit, approve, reject, or defer field-level suggestions
+- Process resumable batches with pause, resume, cancel, and retry controls
+- Restore individual fields or complete batches from immutable change history
 
 == Features ==
 
@@ -38,23 +44,34 @@ This plugin is focused on metadata generation for images already in your Media L
 - Auto-generate on upload
 - Multilingual output based on plugin settings
 - Manual editing after generation
-- Forward-compatible OpenAI model filtering for GPT-5.5 API model IDs when OpenAI exposes them to API accounts
+- Forward-compatible OpenAI model filtering for GPT-5.6 API model IDs when OpenAI exposes them to API accounts
+- Safe fill-missing, suggestion, overwrite-confirmation, and dry-run modes
+- Confidence-aware review with decorative-image decisions
+- Custom capabilities, CSV exports, environment-managed API keys, and WP-CLI commands
 
 == External Services ==
 
 This plugin connects directly to the AI provider you configure.
 
 = OpenAI =
-- Endpoint: `https://api.openai.com/v1/chat/completions`
-- Data sent: image data and generation instructions needed to return image metadata
-- Purpose: generate title, description, alt text, and caption
+- Model-list endpoint: `https://api.openai.com/v1/models`
+- When used: when an administrator validates an OpenAI API key and loads compatible model choices
+- Data sent for model listing: the configured OpenAI API key in the authorization header; no image or site content is sent
+- Generation endpoint: `https://api.openai.com/v1/chat/completions`
+- When used: when an authorized user requests image metadata generation, including upload processing, single-image generation, or a batch
+- Data sent for generation: the configured OpenAI API key, image data, filename, existing title/description/alt text/caption, site name, configured organization and editorial guidance, and the parent content title/excerpt/type when available. Published parent context is included by default; draft or private parent context is included only when the corresponding administrator opt-in is enabled.
+- Purpose: validate credentials, provide compatible model choices, and generate title, description, alt text, and caption
 - Terms: https://openai.com/policies/terms-of-use/
 - Privacy: https://openai.com/policies/privacy-policy/
 
 = Gemini =
-- Endpoint: `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
-- Data sent: image data and generation instructions needed to return image metadata
-- Purpose: generate title, description, alt text, and caption
+- Model-list endpoint: `https://generativelanguage.googleapis.com/v1beta/models?key={api_key}`
+- When used: when an administrator validates a Gemini API key and loads compatible model choices
+- Data sent for model listing: the configured Gemini API key; no image or site content is sent
+- Generation endpoint: `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}`
+- When used: when an authorized user requests image metadata generation, including upload processing, single-image generation, or a batch
+- Data sent for generation: the configured Gemini API key, image data, filename, existing title/description/alt text/caption, site name, configured organization and editorial guidance, and the parent content title/excerpt/type when available. Published parent context is included by default; draft or private parent context is included only when the corresponding administrator opt-in is enabled.
+- Purpose: validate credentials, provide compatible model choices, and generate title, description, alt text, and caption
 - Terms: https://ai.google.dev/terms
 - Privacy: https://policies.google.com/privacy
 
@@ -67,33 +84,77 @@ This plugin connects directly to the AI provider you configure.
 
 == Source Code ==
 
-Full source code, including unminified JavaScript files, is available at the [GitHub Repository](https://github.com/jwilson529/oneclickcontent-images).
+Full source code and unminified JavaScript are available on [GitHub](https://github.com/jwilson529/oneclickcontent-images).
 
 == Installation ==
 
-1. **Upload the Plugin:**
-   - Upload the `occidg` folder to the `/wp-content/plugins/` directory.
+1. In WordPress, go to **Plugins > Add New Plugin > Upload Plugin**.
+2. Choose the plugin ZIP and click **Install Now**.
+3. Activate **OneClickContent - Image Detail Generator**.
+4. Open **Image Metadata** in the WordPress admin menu.
+5. Choose OpenAI or Gemini, add the matching API key, select a model and language, and choose the metadata fields to generate.
+6. Save the settings, then open **Image Metadata > Image Library**.
 
-2. **Activate the Plugin:**
-   - Activate through the Plugins menu in WordPress.
+For a manual installation, upload the plugin folder to `/wp-content/plugins/occidg/`, then activate it from the Plugins screen.
 
-3. **Configure Your Settings:**
-   - Go to **Image Metadata** in your WordPress admin menu.
-   - Choose **OpenAI** or **Gemini** as your provider.
-   - Enter your API key.
-   - Choose your preferred model.
-   - Choose your preferred language.
-   - Optionally enable automatic generation on upload.
+== Quick Start ==
 
-4. **Generate Image Details:**
-   - Visit your **Media Library**.
-   - Select any image and click **Generate Metadata**, or use the Bulk Edit tab to process multiple images at once.
+1. Keep overwrite disabled for the safest starting point.
+2. Open **Image Metadata > Image Library**.
+3. Find an image and click **Preview**.
+4. Compare the current and suggested values. Preview does not change the image.
+5. Edit a suggestion if needed, then click **Use this suggestion** for each value you approve.
+6. Use **Generate** when you want the current plugin rules applied automatically. With the recommended defaults, Generate fills empty selected fields and preserves existing metadata.
+
+Whitespace-only fields are treated as empty. SVG attachments can be edited manually, but AI generation skips them.
+
+== How to Process a Batch ==
+
+1. Open **Image Metadata > Dashboard** and review what is missing.
+2. Under **Choose what to run**, select the fields and a small starting batch such as 10 or 25 images.
+3. Leave the mode on **Preview only - change nothing**, then click **Run Preview**.
+4. Review the estimated images, fields, provider requests, and cost.
+5. Open **Advanced batch options** and choose one of these modes:
+   * **Create suggestions for review** saves proposed values without changing attachments.
+   * **Fill missing fields** applies values only where selected fields are empty.
+   * **Overwrite selected fields** replaces existing values only when overwrite is enabled and immediately confirmed.
+6. Run the batch, then open **Image Metadata > Batches** to monitor it.
+
+Batches run in the background. The Batches screen provides pause, resume, cancel, and retry controls, so the original browser page does not need to remain open.
+
+Your field, batch-size, mode, ordering, and missing-field choices are remembered when you run the form. Overwrite confirmation is never remembered.
+
+== How to Review and Restore ==
+
+Open **Image Metadata > Image Library** and filter for images with suggestions ready. Each suggestion can be approved, edited before approval, rejected, or left for later.
+
+The plugin records metadata before applying a workflow change:
+
+* Open **Image Metadata > History** to restore an individual field.
+* Open **Image Metadata > Batches** to restore a completed batch.
+
+A normal restore protects values that someone edited after the recorded plugin change. An individual field can be force-restored only after explicit confirmation.
+
+== Recommended First Run ==
+
+1. Enable only Alternative text and Title.
+2. Keep overwrite disabled.
+3. Preview 10 images.
+4. Check several results against the images and page context.
+5. Run Fill missing fields on a small batch.
+6. Confirm the results in the Image Library before increasing the batch size.
+
+Advanced workflow settings contain processing limits, request ceilings, retry behavior, editorial guidance, context controls, overwrite permissions, history retention, reports, capabilities, and WP-CLI support. Most sites can leave these settings at their defaults.
 
 == Frequently Asked Questions ==
 
 = Does this plugin create images? =
 
 No. It generates metadata for images that already exist in the Media Library.
+
+= Does AI metadata generation support SVG files? =
+
+No. SVG attachments can be audited and edited manually, but AI generation skips them without making a provider request.
 
 = Do I need my own API key? =
 
@@ -103,9 +164,9 @@ Yes. This is a bring-your-own-key plugin. Add your OpenAI or Gemini API key in t
 
 OpenAI and Gemini.
 
-= Does this support GPT-5.5? =
+= Does this support GPT-5.6? =
 
-The OpenAI model dropdown is populated from the models returned for your API key. OCCIDG accepts GPT-5.5-compatible model IDs and will list them when they are available through the OpenAI API.
+The model dropdown uses the models returned for your API key. Compatible GPT-5.6 model IDs appear when OpenAI makes them available to your account.
 
 = Which fields can it generate? =
 
@@ -129,83 +190,25 @@ The plugin supports the language options currently provided in the admin setting
 
 == Screenshots ==
 
-1. **Settings Screen:** Configure provider, API key, model, language, and auto-generate settings.
-2. **Media Library Integration:** Generate metadata directly from the WordPress Media Library.
-3. **Bulk Edit Mode:** Bulk generate metadata across multiple images.
-4. **Generated Image Details:** Preview and edit AI-generated titles, captions, alt texts, and descriptions.
+1. **Dashboard:** Review library coverage and configure a safe preview or background batch.
+2. **Image Library:** Filter images, select exactly what to process, edit metadata, and generate or review suggestions.
+3. **Batches:** Monitor durable background work with live totals and pause, resume, cancel, retry, or restore controls.
+4. **History:** Audit generated changes and restore individual metadata fields when needed.
+5. **Settings:** Configure safe review controls, metadata fields, providers, and defaults.
 
 == Upgrade Notice ==
 
-= 1.2.3 =
+= 2.0.4 =
 
-This release declares compatibility with WordPress 7.0.
-
-= 1.2.2 =
-
-This release trims the WordPress.org plugin tags to the supported five-tag limit.
-
-= 1.2.1 =
-
-This release adds forward-compatible OpenAI model filtering for GPT-5.5 API model IDs and tightens release packaging automation.
-
-= 1.2.0 =
-
-This release repositions the plugin as a free, bring-your-own-key AI metadata generator for the Media Library with OpenAI and Gemini support.
+Major workflow upgrade with safe previews, selected-image background batches, review, history, rollback, and reliable processing on hosts with WP-Cron spawning disabled. Existing metadata is preserved by default; test a small preview before the first production batch.
 
 == Changelog ==
 
-= 1.2.3 =
-* Declared compatibility with WordPress 7.0.
-
-= 1.2.2 =
-* Limited WordPress.org readme tags to five canonical tags to satisfy plugin directory import rules.
-
-= 1.2.1 =
-* Added explicit GPT-5.5-compatible OpenAI model ID coverage for the API model dropdown.
-* Improved metadata field selector layout on the settings screen.
-* Fixed the GitHub Actions deploy packaging step for the WordPress.org release workflow.
-
-= 1.2.0 =
-* Re-released the plugin as a free, bring-your-own-key AI image metadata solution.
-* Centered the user experience on OpenAI and Gemini provider settings.
-* Removed public-facing migration and handoff notes from the plugin readme.
-* Cleaned up release packaging so the distributable zip stays focused on runtime files.
-
-= 1.1.15 =
-* Update to media library API calls
-
-= 1.1.13 =
-* Plugin description, FAQs, and marketing language improved.
-* Minor settings screen layout enhancements.
-* Preparation for upcoming new language expansions.
-
-= 1.1.11 =
-* Vendor DataTables assets restored.
-* Asset loading issues corrected.
-
-= 1.1.10 =
-* Security enhancements, WPCS compliance updates.
-* Improved nonce verification and asset handling.
-
-= 1.1.8 =
-* Improved settings management and bulk edit handling.
-* Better transient management for update checking.
-
-= 1.1.7 =
-* Fixed nonce issue in get_thumbnail AJAX call.
-
-= 1.1.6 =
-* Redirects to settings screen on first activation.
-
-= 1.1.5 =
-* Update system fixes and performance improvements.
-
-= 1.1.1 =
-* Multilingual generation support added.
-* Data transparency improvements.
-
-= 1.1.0 =
-* Auto-generation of metadata on image upload.
-
-= 1.0.0 =
-* Initial plugin release.
+= 2.0.4 =
+* Added preflight metrics, missing-field filters, safe batch presets, and exportable dry runs with request and cost estimates.
+* Added fill-missing, suggestion, explicitly confirmed overwrite, and dry-run processing modes.
+* Added selected-image background batches with live progress, pause, resume, cancel, retry, and a lock-protected browser fallback when normal WP-Cron spawning is disabled.
+* Added field-level suggestion review, history, audit records, decorative decisions, and conflict-aware field or batch rollback.
+* Added OpenAI/Gemini provider abstraction, environment-key constants, masked key fields, privacy disclosure, and credential-redacted logging.
+* Fixed caption generation for uploads, single-image requests, and bulk workflows, honored the low-confidence review setting, preserved masked API keys during normal saves, and improved the Image Library, Batches, and History interfaces.
+* Added custom role capabilities, CSV reports, safe uninstall controls, and `wp occ-idg` operational commands.

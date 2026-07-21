@@ -46,9 +46,10 @@ class Occidg_Background_Jobs_Admin {
 	 * @since 1.2.0
 	 * @param array  $image_ids Image IDs.
 	 * @param string $label     Optional job label.
+	 * @param array  $overrides Optional job setting overrides.
 	 * @return array|false
 	 */
-	public function create_job_from_image_ids( $image_ids, $label = '' ) {
+	public function create_job_from_image_ids( $image_ids, $label = '', $overrides = array() ) {
 		$image_ids = $this->normalize_image_ids( $image_ids );
 		if ( empty( $image_ids ) ) {
 			return false;
@@ -63,18 +64,21 @@ class Occidg_Background_Jobs_Admin {
 		$provider_label = $gate_state['provider_label'];
 		$model_option   = 'gemini' === $provider ? 'occidg_gemini_model' : 'occidg_openai_model';
 		$default_model  = 'gemini' === $provider ? 'gemini-1.5-flash' : 'gpt-4o-mini';
-		$job            = $this->jobs->create_job(
-			array(
-				'label'             => '' !== $label ? $label : __( 'Bulk metadata generation', 'occidg' ),
-				'provider'          => $provider,
-				'provider_label'    => $provider_label,
-				'model'             => get_option( $model_option, $default_model ),
-				'language'          => get_option( 'occidg_language', 'en' ),
-				'selected_fields'   => get_option( 'occidg_metadata_fields', array() ),
-				'override_metadata' => get_option( 'occidg_override_metadata', false ),
-				'image_ids'         => $image_ids,
-			)
+		$job_args       = array(
+			'label'             => '' !== $label ? $label : __( 'Bulk metadata generation', 'occidg' ),
+			'provider'          => $provider,
+			'provider_label'    => $provider_label,
+			'model'             => get_option( $model_option, $default_model ),
+			'language'          => get_option( 'occidg_language', 'en' ),
+			'selected_fields'   => get_option( 'occidg_metadata_fields', array() ),
+			'override_metadata' => get_option( 'occidg_override_metadata', false ),
+			'image_ids'         => $image_ids,
+			'mode'              => 'fill_missing',
+			'initiated_by'      => function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0,
 		);
+		$overrides      = is_array( $overrides ) ? $overrides : array();
+		$allowed        = array( 'provider', 'provider_label', 'model', 'language', 'selected_fields', 'override_metadata', 'mode', 'batch_id', 'initiated_by', 'overwrite_confirmed', 'caption_review_confirmed' );
+		$job            = $this->jobs->create_job( array_merge( $job_args, array_intersect_key( $overrides, array_flip( $allowed ) ) ) );
 
 		if ( false === $job ) {
 			return false;
@@ -115,6 +119,8 @@ class Occidg_Background_Jobs_Admin {
 			'provider'            => isset( $job['provider'] ) ? (string) $job['provider'] : '',
 			'provider_label'      => isset( $job['provider_label'] ) ? (string) $job['provider_label'] : '',
 			'model'               => isset( $job['model'] ) ? (string) $job['model'] : '',
+			'mode'                => isset( $job['mode'] ) ? (string) $job['mode'] : 'fill_missing',
+			'batch_id'            => isset( $job['batch_id'] ) ? (int) $job['batch_id'] : 0,
 			'language'            => isset( $job['language'] ) ? (string) $job['language'] : '',
 			'total'               => $total,
 			'processed'           => $processed,
@@ -160,6 +166,47 @@ class Occidg_Background_Jobs_Admin {
 		}
 
 		return $this->build_job_payload( $job );
+	}
+
+	/**
+	 * Return a job owned by a specific user, or that user's latest relevant job.
+	 *
+	 * Generators without batch-management access use this path so they can poll
+	 * work they started without gaining visibility into other users' jobs.
+	 *
+	 * @since 2.0.2
+	 * @param string $job_id Job ID, or an empty string for the latest job.
+	 * @param int    $user_id WordPress user ID.
+	 * @return array|false
+	 */
+	public function get_user_job_payload( $job_id, $user_id ) {
+		$user_id = absint( $user_id );
+		if ( $user_id < 1 ) {
+			return false;
+		}
+
+		if ( '' !== $job_id ) {
+			$job = $this->jobs->get_job( $job_id );
+			if ( false === $job || $user_id !== (int) $job['initiated_by'] ) {
+				return false;
+			}
+
+			return $this->build_job_payload( $job );
+		}
+
+		$status_groups = array(
+			array( 'queued', 'running', 'paused' ),
+			array( 'completed_with_errors', 'cancelled', 'failed' ),
+		);
+		foreach ( $status_groups as $statuses ) {
+			foreach ( $this->jobs->get_jobs() as $job ) {
+				if ( $user_id === (int) $job['initiated_by'] && in_array( $job['status'], $statuses, true ) ) {
+					return $this->build_job_payload( $job );
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -228,13 +275,16 @@ class Occidg_Background_Jobs_Admin {
 	public function ajax_create_job() {
 		check_ajax_referer( 'occidg_ajax_nonce', 'nonce' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'occ_idg_generate_metadata' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'occidg' ) ) );
 			return;
 		}
 
-		$image_ids = isset( $_POST['image_ids'] ) ? $this->normalize_image_ids( wp_unslash( $_POST['image_ids'] ) ) : $this->get_all_image_ids();
-		$job       = $this->create_job_from_image_ids( $image_ids );
+		$image_ids = isset( $_POST['image_ids'] )
+			? $this->normalize_image_ids( map_deep( wp_unslash( $_POST['image_ids'] ), 'sanitize_text_field' ) )
+			: $this->get_all_image_ids();
+
+		$job = $this->create_job_from_image_ids( $image_ids );
 
 		if ( false === $job ) {
 			wp_send_json_error( array( 'message' => __( 'Unable to create a background job for the selected images.', 'occidg' ) ) );
@@ -253,17 +303,29 @@ class Occidg_Background_Jobs_Admin {
 	public function ajax_get_job_status() {
 		check_ajax_referer( 'occidg_ajax_nonce', 'nonce' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		$can_manage   = current_user_can( 'occ_idg_manage_batches' );
+		$can_generate = current_user_can( 'occ_idg_generate_metadata' );
+		if ( ! $can_manage && ! $can_generate ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'occidg' ) ) );
 			return;
 		}
 
 		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : '';
-		$job    = $this->get_job_payload( $job_id );
+		$job    = $can_manage
+			? $this->get_job_payload( $job_id )
+			: $this->get_user_job_payload( $job_id, get_current_user_id() );
 
 		if ( false === $job ) {
 			wp_send_json_error( array( 'message' => __( 'Background job not found.', 'occidg' ) ) );
 			return;
+		}
+
+		$is_poll_post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) );
+		if ( $is_poll_post && ! empty( $job['is_active'] ) && defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) {
+			$updated_job = $this->worker->process_job_tick( $job['id'] );
+			if ( false !== $updated_job ) {
+				$job = $this->build_job_payload( $updated_job );
+			}
 		}
 
 		wp_send_json_success( $job );
@@ -319,7 +381,7 @@ class Occidg_Background_Jobs_Admin {
 	private function ajax_update_job_state( $action_name ) {
 		check_ajax_referer( 'occidg_ajax_nonce', 'nonce' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'occ_idg_manage_batches' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'occidg' ) ) );
 			return;
 		}
